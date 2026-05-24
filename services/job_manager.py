@@ -1,4 +1,3 @@
-import asyncio
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -8,7 +7,7 @@ from typing import Optional
 @dataclass
 class Job:
     job_id: str
-    status: str = "pending"  # pending / analyzing / processing / completed / failed
+    status: str = "pending"  # pending / analyzing / analyzed / processing / completed / failed
     progress: float = 0.0
     total: int = 0
     done: int = 0
@@ -19,14 +18,18 @@ class Job:
     original_filename: str = ""
     # 文档分析详情
     analysis: Optional[dict] = None
+    # 存储上传文件，等待用户确认后处理
+    file_bytes: Optional[bytes] = None
+    # 实时处理日志：每段原文/改写预览
+    process_log: list = field(default_factory=list)
 
 
 class JobManager:
     def __init__(self):
         self._jobs: dict[str, Job] = {}
 
-    def create(self, filename: str = "") -> Job:
-        job = Job(job_id=uuid.uuid4().hex[:12], original_filename=filename)
+    def create(self, filename: str = "", file_bytes: bytes = None) -> Job:
+        job = Job(job_id=uuid.uuid4().hex[:12], original_filename=filename, file_bytes=file_bytes)
         self._jobs[job.job_id] = job
         return job
 
@@ -40,15 +43,26 @@ class JobManager:
             job.done = done
             job.total = total
             job.message = message
-            if job.status in ("pending", "analyzing"):
-                job.status = "processing"
 
     def set_analysis(self, job_id: str, analysis: dict):
         job = self._jobs.get(job_id)
         if job:
             job.analysis = analysis
-            job.status = "analyzing"
-            job.message = "文档分析完成，开始处理..."
+            job.status = "analyzed"
+            job.message = "文档分析完成，请设置起始页后开始处理"
+
+    def start_processing(self, job_id: str):
+        job = self._jobs.get(job_id)
+        if job:
+            job.status = "processing"
+            job.progress = 0
+            job.message = "正在处理..."
+            job.process_log = []
+
+    def add_log(self, job_id: str, entry: dict):
+        job = self._jobs.get(job_id)
+        if job:
+            job.process_log.append(entry)
 
     def complete(self, job_id: str, output_bytes: bytes):
         job = self._jobs.get(job_id)

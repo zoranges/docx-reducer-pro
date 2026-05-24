@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>关于我们 — 降低AI率</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #f7f4ef;
+  --bg-dark: #1d1b1a;
+  --gold-start: #d8bb88;
+  --gold-end: #b8935f;
+  --gold-light: #f5efe6;
+  --gold-border: #d9c5a4;
+  --text-primary: #3d342d;
+  --text-secondary: #7c736d;
+  --text-tertiary: #9b8f84;
+  --text-light: #cbb8a0;
+  --text-dark-secondary: #a89d91;
+  --border: rgba(200,176,138,0.5);
+  --shadow-deep: 0 30px 80px rgba(0,0,0,0.08);
+  --font-serif: 'Noto Serif SC', 'Georgia', serif;
+  --font-sans: 'Noto Sans SC', -apple-system, sans-serif;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: var(--font-sans);
+  background: var(--bg);
+  color: var(--text-primary);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.bg-decor .blob1 { position: absolute; top: -200px; left: -200px; width: 700px; height: 700px; background: radial-gradient(circle, rgba(212,184,140,0.18), transparent 60%); }
+.bg-decor .blob2 { position: absolute; bottom: -300px; right: -200px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(0,0,0,0.06), transparent 65%); }
+
+.navbar { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 28px 40px; max-width: 1280px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-icon { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-start), var(--gold-end)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; box-shadow: 0 4px 16px rgba(184,147,95,0.3); }
+.brand h1 { font-family: var(--font-serif); font-size: 24px; letter-spacing: 2px; }
+.brand p { font-size: 13px; color: var(--text-tertiary); margin-top: 2px; }
+.nav-links { display: flex; gap: 36px; font-size: 15px; color: var(--text-secondary); }
+.nav-links a { cursor: pointer; transition: color 0.3s; text-decoration: none; color: inherit; }
+.nav-links a:hover { color: var(--gold-end); }
+
+.content {
+  position: relative; z-index: 10;
+  max-width: 1280px; margin: 0 auto;
+  padding: 120px 40px 160px;
+  text-align: center;
+}
+
+.content-icon {
+  width: 100px; height: 100px;
+  margin: 0 auto 48px;
+  border-radius: 50%;
+  background: var(--gold-light);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 48px;
+  box-shadow: inset 0 2px 12px rgba(0,0,0,0.04), 0 20px 60px rgba(184,147,95,0.15);
+}
+
+.content h2 {
+  font-family: var(--font-serif);
+  font-size: 56px;
+  font-weight: 600;
+  color: var(--text-primary);
+  margin-bottom: 24px;
+  letter-spacing: 4px;
+}
+
+.content p {
+  font-family: var(--font-sans);
+  font-size: 18px;
+  color: var(--text-secondary);
+  line-height: 2;
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.back-link {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 60px;
+  padding: 14px 32px;
+  border-radius: 9999px;
+  border: 1px solid var(--gold-border);
+  background: rgba(255,255,255,0.5);
+  backdrop-filter: blur(12px);
+  font-size: 15px;
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: background 0.3s;
+  text-decoration: none;
+}
+.back-link:hover { background: #fff; }
+
+@media (max-width: 900px) {
+  .navbar { padding: 20px 24px; }
+  .nav-links { display: none; }
+  .content { padding: 80px 24px 120px; }
+  .content h2 { font-size: 40px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-decor"><div class="blob1"></div><div class="blob2"></div></div>
+
+<header class="navbar">
+  <div class="brand">
+    <div class="brand-icon">✦</div>
+    <div>
+      <h1>降低AI率</h1>
+      <p>毕业论文 AI 降重平台</p>
+    </div>
+  </div>
+  <nav class="nav-links">
+    <a href="/">首页</a>
+    <a>Word降AI率</a>
+    <a>使用指南</a>
+    <a href="/about.html" style="color:var(--gold-end)">关于我们</a>
+  </nav>
+</header>
+
+<div class="content">
+  <div class="content-icon">✦</div>
+  <h2>为广大毕业生服务！</h2>
+  <p>----Zoranges</p>
+  <a class="back-link" href="/">← 返回首页</a>
+</div>
+
+</body>
+</html>

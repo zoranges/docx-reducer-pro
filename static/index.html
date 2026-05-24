@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>降低AI率 — 毕业论文 AI 降重平台</title>
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root {
@@ -42,474 +45,149 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ── Background decorations ── */
-.bg-decor {
-  position: fixed; inset: 0;
-  pointer-events: none; z-index: 0;
-}
-.bg-decor .blob1 {
-  position: absolute; top: -200px; left: -200px;
-  width: 700px; height: 700px;
-  background: radial-gradient(circle, rgba(212,184,140,0.18), transparent 60%);
-}
-.bg-decor .blob2 {
-  position: absolute; bottom: -300px; right: -200px;
-  width: 900px; height: 900px;
-  background: radial-gradient(circle, rgba(0,0,0,0.06), transparent 65%);
-}
+.bg-decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+.bg-decor .blob1 { position: absolute; top: -200px; left: -200px; width: 700px; height: 700px; background: radial-gradient(circle, rgba(212,184,140,0.18), transparent 60%); }
+.bg-decor .blob2 { position: absolute; bottom: -300px; right: -200px; width: 900px; height: 900px; background: radial-gradient(circle, rgba(0,0,0,0.06), transparent 65%); }
 
-/* ── Navbar ── */
-.navbar {
-  position: relative; z-index: 10;
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 28px 40px;
-  max-width: 1280px; margin: 0 auto;
-}
-.brand {
-  display: flex; align-items: center; gap: 14px;
-}
-.brand-icon {
-  width: 42px; height: 42px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, var(--gold-start), var(--gold-end));
-  display: flex; align-items: center; justify-content: center;
-  color: #fff; font-size: 18px;
-  box-shadow: 0 4px 16px rgba(184,147,95,0.3);
-}
-.brand h1 {
-  font-family: var(--font-serif);
-  font-size: 24px; letter-spacing: 2px;
-}
-.brand p {
-  font-size: 13px; color: var(--text-tertiary); margin-top: 2px;
-}
-.nav-links {
-  display: flex; gap: 36px; font-size: 15px; color: var(--text-secondary);
-}
+.navbar { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 28px 40px; max-width: 1280px; margin: 0 auto; }
+.brand { display: flex; align-items: center; gap: 14px; }
+.brand-icon { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-start), var(--gold-end)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; box-shadow: 0 4px 16px rgba(184,147,95,0.3); }
+.brand h1 { font-family: var(--font-serif); font-size: 24px; letter-spacing: 2px; }
+.brand p { font-size: 13px; color: var(--text-tertiary); margin-top: 2px; }
+.nav-links { display: flex; gap: 36px; font-size: 15px; color: var(--text-secondary); }
 .nav-links a { cursor: pointer; transition: color 0.3s; }
 .nav-links a:hover { color: var(--gold-end); }
-.nav-btn {
-  padding: 12px 28px;
-  border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--gold-start), var(--gold-end));
-  color: #fff; font-size: 15px; font-weight: 500;
-  border: none; cursor: pointer;
-  box-shadow: var(--shadow-btn);
-  transition: transform 0.3s, box-shadow 0.3s;
-}
+.nav-btn { padding: 12px 28px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--gold-start), var(--gold-end)); color: #fff; font-size: 15px; font-weight: 500; border: none; cursor: pointer; box-shadow: var(--shadow-btn); transition: transform 0.3s, box-shadow 0.3s; }
 .nav-btn:hover { transform: scale(1.05); }
 
-/* ── Hero ── */
-.hero {
-  position: relative; z-index: 10;
-  max-width: 1280px; margin: 0 auto;
-  padding: 60px 40px 80px;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
-}
-.hero-label {
-  color: var(--gold-end);
-  letter-spacing: 4px; text-transform: uppercase;
-  font-size: 13px; font-weight: 500; margin-bottom: 24px;
-}
-.hero-title {
-  font-family: var(--font-serif);
-  font-size: 56px; line-height: 1.15; font-weight: 600;
-  margin-bottom: 28px;
-  color: var(--text-primary);
-}
-.hero-desc {
-  color: var(--text-secondary); font-size: 17px;
-  line-height: 2; max-width: 520px; margin-bottom: 40px;
-}
+.hero { position: relative; z-index: 10; max-width: 1280px; margin: 0 auto; padding: 60px 40px 80px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+.hero-label { color: var(--gold-end); letter-spacing: 4px; text-transform: uppercase; font-size: 13px; font-weight: 500; margin-bottom: 24px; }
+.hero-title { font-family: var(--font-serif); font-size: 56px; line-height: 1.15; font-weight: 600; margin-bottom: 28px; color: var(--text-primary); }
+.hero-desc { color: var(--text-secondary); font-size: 17px; line-height: 2; max-width: 520px; margin-bottom: 40px; }
 .hero-actions { display: flex; gap: 20px; flex-wrap: wrap; }
-.btn-gold {
-  padding: 16px 36px; border-radius: var(--radius-full);
-  background: linear-gradient(135deg, var(--gold-start), var(--gold-end));
-  color: #fff; font-size: 17px; font-weight: 500;
-  border: none; cursor: pointer;
-  box-shadow: var(--shadow-btn);
-  transition: transform 0.3s, box-shadow 0.3s;
-  text-decoration: none; display: inline-flex; align-items: center; gap: 8px;
-}
+.btn-gold { padding: 16px 36px; border-radius: var(--radius-full); background: linear-gradient(135deg, var(--gold-start), var(--gold-end)); color: #fff; font-size: 17px; font-weight: 500; border: none; cursor: pointer; box-shadow: var(--shadow-btn); transition: transform 0.3s, box-shadow 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
 .btn-gold:hover { transform: scale(1.05); box-shadow: 0 12px 40px rgba(184,147,95,0.35); }
-.btn-outline {
-  padding: 16px 36px; border-radius: var(--radius-full);
-  border: 1px solid var(--gold-border);
-  background: rgba(255,255,255,0.5);
-  backdrop-filter: blur(12px);
-  font-size: 17px; color: var(--text-primary);
-  cursor: pointer; transition: background 0.3s;
-}
+.btn-gold:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+.btn-outline { padding: 16px 36px; border-radius: var(--radius-full); border: 1px solid var(--gold-border); background: rgba(255,255,255,0.5); backdrop-filter: blur(12px); font-size: 17px; color: var(--text-primary); cursor: pointer; transition: background 0.3s; }
 .btn-outline:hover { background: #fff; }
 
-/* Hero right - upload card */
-.hero-card {
-  position: relative;
-  background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  border: 1px solid rgba(255,255,255,0.6);
-  border-radius: var(--radius-xl);
-  padding: 40px;
-  box-shadow: var(--shadow-deep);
-}
-.hero-card::before {
-  content: '';
-  position: absolute; inset: -1px;
-  border-radius: var(--radius-xl);
-  background: linear-gradient(135deg, rgba(216,187,136,0.2), transparent 50%);
-  z-index: -1;
-}
+.hero-card { position: relative; background: var(--bg-card); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.6); border-radius: var(--radius-xl); padding: 40px; box-shadow: var(--shadow-deep); }
+.hero-card::before { content: ''; position: absolute; inset: -1px; border-radius: var(--radius-xl); background: linear-gradient(135deg, rgba(216,187,136,0.2), transparent 50%); z-index: -1; }
 
-/* ── Upload zone ── */
-.upload-zone {
-  border: 2px dashed var(--gold-border);
-  border-radius: var(--radius-lg);
-  padding: 44px 24px;
-  text-align: center;
-  cursor: pointer;
-  transition: all 0.3s;
-  background: rgba(255,255,255,0.3);
-}
-.upload-zone:hover {
-  border-color: var(--gold-end);
-  background: rgba(245,239,230,0.6);
-}
-.upload-zone.dragover {
-  border-color: var(--gold-end);
-  background: rgba(245,239,230,0.8);
-  transform: scale(1.01);
-}
-.upload-icon {
-  width: 64px; height: 64px;
-  margin: 0 auto 16px;
-  border-radius: 50%;
-  background: var(--gold-light);
-  display: flex; align-items: center; justify-content: center;
-  font-size: 28px; color: var(--gold-end);
-  box-shadow: inset 0 2px 8px rgba(0,0,0,0.04);
-}
+.upload-zone { border: 2px dashed var(--gold-border); border-radius: var(--radius-lg); padding: 44px 24px; text-align: center; cursor: pointer; transition: all 0.3s; background: rgba(255,255,255,0.3); }
+.upload-zone:hover { border-color: var(--gold-end); background: rgba(245,239,230,0.6); }
+.upload-zone.dragover { border-color: var(--gold-end); background: rgba(245,239,230,0.8); transform: scale(1.01); }
+.upload-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; background: var(--gold-light); display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--gold-end); box-shadow: inset 0 2px 8px rgba(0,0,0,0.04); }
 .upload-zone:hover .upload-icon { background: #fff; }
-.upload-title {
-  font-family: var(--font-serif);
-  font-size: 17px; font-weight: 500;
-  margin-bottom: 6px; color: var(--text-primary);
-}
-.upload-hint {
-  font-size: 13px; color: var(--text-tertiary);
-}
+.upload-title { font-family: var(--font-serif); font-size: 17px; font-weight: 500; margin-bottom: 6px; color: var(--text-primary); }
+.upload-hint { font-size: 13px; color: var(--text-tertiary); }
 input[type="file"] { display: none; }
 
-.file-info {
-  display: none;
-  margin-top: 16px;
-  padding: 12px 18px;
-  background: rgba(255,255,255,0.6);
-  border-radius: var(--radius-sm);
-  font-size: 14px; color: var(--gold-end);
-  align-items: center; gap: 8px;
-}
+.file-info { display: none; margin-top: 16px; padding: 12px 18px; background: rgba(255,255,255,0.6); border-radius: var(--radius-sm); font-size: 14px; color: var(--gold-end); align-items: center; gap: 8px; }
 
-/* ── Analysis ── */
-.analysis-panel {
-  display: none;
-  margin-top: 28px;
-  animation: fadeUp 0.5s ease;
-}
-@keyframes fadeUp {
-  from { opacity: 0; transform: translateY(16px); }
-  to { opacity: 1; transform: translateY(0); }
-}
+/* ── Analysis Panel ── */
+.analysis-panel { display: none; margin-top: 28px; animation: fadeUp 0.5s ease; }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
 
-.section-heading {
-  font-family: var(--font-serif);
-  font-size: 20px; font-weight: 600;
-  margin-bottom: 20px;
-  display: flex; align-items: center; gap: 12px;
-}
-.section-heading::after {
-  content: ''; flex: 1; height: 1px;
-  background: linear-gradient(90deg, var(--gold-border), transparent);
-}
+.section-heading { font-family: var(--font-serif); font-size: 20px; font-weight: 600; margin-bottom: 20px; display: flex; align-items: center; gap: 12px; }
+.section-heading::after { content: ''; flex: 1; height: 1px; background: linear-gradient(90deg, var(--gold-border), transparent); }
 
-.stat-row {
-  display: grid; grid-template-columns: repeat(4, 1fr);
-  gap: 12px; margin-bottom: 20px;
-}
-.stat-box {
-  text-align: center; padding: 16px 12px;
-  background: rgba(255,255,255,0.5);
-  border-radius: var(--radius-md);
-  border: 1px solid rgba(255,255,255,0.6);
-}
-.stat-num {
-  font-family: var(--font-serif);
-  font-size: 28px; font-weight: 700;
-  line-height: 1; margin-bottom: 6px;
-}
+.stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 20px; }
+.stat-box { text-align: center; padding: 16px 12px; background: rgba(255,255,255,0.5); border-radius: var(--radius-md); border: 1px solid rgba(255,255,255,0.6); }
+.stat-num { font-family: var(--font-serif); font-size: 28px; font-weight: 700; line-height: 1; margin-bottom: 6px; }
 .stat-num.gold { color: var(--gold-end); }
 .stat-num.brown { color: var(--text-primary); }
 .stat-num.warm { color: #a08060; }
-.stat-label {
-  font-size: 12px; color: var(--text-tertiary);
-  line-height: 1.4;
-}
+.stat-num.teal { color: #5b9a8b; }
+.stat-label { font-size: 12px; color: var(--text-tertiary); line-height: 1.4; }
 
-.tag-row {
-  display: flex; flex-wrap: wrap; gap: 8px;
-  margin-bottom: 20px;
-}
-.tag-item {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 14px;
-  background: rgba(255,255,255,0.5);
-  border: 1px solid rgba(217,197,164,0.4);
-  border-radius: var(--radius-full);
-  font-size: 12px; color: var(--text-secondary);
-}
-.tag-dot {
-  width: 6px; height: 6px; border-radius: 50%;
-  background: var(--gold-end);
-}
-.tag-dot.teal { background: #5b9a8b; }
+/* ── Start Form ── */
+.start-form { display: none; margin-top: 24px; padding: 24px; background: rgba(255,255,255,0.5); border-radius: var(--radius-md); border: 1px solid rgba(217,197,164,0.3); animation: fadeUp 0.5s ease; }
+.form-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.form-label { font-size: 15px; font-weight: 500; color: var(--text-primary); white-space: nowrap; }
+.form-input { width: 80px; padding: 10px 14px; border: 1px solid var(--gold-border); border-radius: var(--radius-sm); font-size: 16px; font-family: var(--font-serif); font-weight: 600; text-align: center; color: var(--text-primary); background: rgba(255,255,255,0.7); outline: none; transition: border-color 0.3s; }
+.form-input:focus { border-color: var(--gold-end); }
+.form-hint { font-size: 13px; color: var(--text-tertiary); margin-top: 10px; line-height: 1.8; }
+.form-hint b { color: var(--gold-end); font-weight: 600; }
+.form-btn { margin-top: 18px; }
 
-.detail-table {
-  width: 100%; border-collapse: separate;
-  border-spacing: 0; font-size: 13px;
-}
-.detail-table thead th {
-  padding: 10px 14px; text-align: left;
-  font-weight: 500; font-size: 11px;
-  color: var(--text-tertiary);
-  letter-spacing: 0.5px;
-  border-bottom: 1px solid rgba(200,176,138,0.3);
-}
-.detail-table tbody td {
-  padding: 10px 14px;
-  border-bottom: 1px solid rgba(200,176,138,0.15);
-  color: var(--text-secondary);
-}
-.detail-table tbody tr:last-child td { border-bottom: none; }
-.detail-table tbody tr:hover { background: rgba(255,255,255,0.3); }
-.text-cell {
-  max-width: 220px;
-  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 12px;
-}
-.badge {
-  display: inline-flex; align-items: center;
-  padding: 3px 12px; border-radius: var(--radius-full);
-  font-size: 11px; font-weight: 500; white-space: nowrap;
-}
-.badge-start { background: rgba(184,147,95,0.15); color: var(--gold-end); }
-.badge-skip { background: rgba(160,128,96,0.12); color: #a08060; }
-.badge-end { background: rgba(180,80,80,0.1); color: #a05050; }
-.badge-auto { background: rgba(91,154,139,0.12); color: #5b9a8b; }
-.badge-body { background: rgba(91,154,139,0.12); color: #5b9a8b; }
-
-.type-chip {
-  display: inline-flex; align-items: center; gap: 4px;
-  padding: 2px 10px; border-radius: var(--radius-full);
-  font-size: 11px; font-weight: 500; white-space: nowrap;
-}
-.type-chip .dot {
-  width: 5px; height: 5px; border-radius: 50%;
-}
-.type-cover { background: rgba(160,128,96,0.1); color: #a08060; }
-.type-cover .dot { background: #a08060; }
-.type-abstract { background: rgba(140,120,180,0.1); color: #8c78b4; }
-.type-abstract .dot { background: #8c78b4; }
-.type-keywords { background: rgba(180,140,100,0.1); color: #b48c64; }
-.type-keywords .dot { background: #b48c64; }
-.type-toc { background: rgba(120,160,140,0.1); color: #6b9a80; }
-.type-toc .dot { background: #6b9a80; }
-.type-body { background: rgba(91,154,139,0.12); color: #5b9a8b; }
-.type-body .dot { background: #5b9a8b; }
-.type-references { background: rgba(180,80,80,0.1); color: #a05050; }
-.type-references .dot { background: #a05050; }
-.type-acknowledgments { background: rgba(160,100,140,0.1); color: #a0648c; }
-.type-acknowledgments .dot { background: #a0648c; }
-.type-appendix { background: rgba(100,130,180,0.1); color: #6482b4; }
-.type-appendix .dot { background: #6482b4; }
-.type-other { background: rgba(140,140,140,0.1); color: #8c8c8c; }
-.type-other .dot { background: #8c8c8c; }
-
-.detail-divider td {
-  padding: 6px 14px !important;
-  font-size: 11px; color: var(--text-tertiary);
-  border-bottom: none !important;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-.detail-divider td::before {
-  content: '';
-  display: inline-block;
-  width: 16px; height: 1px;
-  background: var(--gold-border);
-  vertical-align: middle;
-  margin-right: 8px;
-}
-.detail-divider td::after {
-  content: '';
-  display: inline-block;
-  flex: 1; height: 1px;
-  background: linear-gradient(90deg, var(--gold-border), transparent);
-}
+.end-page-info { display: inline-flex; align-items: center; gap: 6px; padding: 6px 16px; background: rgba(91,154,139,0.1); border-radius: var(--radius-full); font-size: 13px; color: #5b9a8b; font-weight: 500; }
+.end-page-info .dot { width: 6px; height: 6px; border-radius: 50%; background: #5b9a8b; }
+.end-page-none { background: rgba(160,128,96,0.1); color: #a08060; }
+.end-page-none .dot { background: #a08060; }
 
 /* ── Progress ── */
-.progress-panel {
-  display: none;
-  margin-top: 28px;
-  animation: fadeUp 0.4s ease;
-}
-.progress-bar-wrap {
-  height: 8px;
-  background: rgba(200,176,138,0.2);
-  border-radius: 4px;
-  overflow: hidden;
-  margin-bottom: 20px;
-}
-.progress-bar-fill {
-  height: 100%; width: 0%;
-  background: linear-gradient(90deg, var(--gold-start), var(--gold-end));
-  border-radius: 4px;
-  transition: width 0.4s ease;
-  position: relative;
-}
-.progress-bar-fill::after {
-  content: '';
-  position: absolute; right: 0; top: -3px; bottom: -3px;
-  width: 24px;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4));
-  border-radius: 0 4px 4px 0;
-}
-.progress-meta {
-  display: flex; justify-content: space-between; align-items: flex-end;
-}
-.progress-pct {
-  font-family: var(--font-serif);
-  font-size: 36px; font-weight: 700;
-  letter-spacing: -1px;
-  color: var(--text-primary);
-}
+.progress-panel { display: none; margin-top: 28px; animation: fadeUp 0.4s ease; }
+.progress-bar-wrap { height: 8px; background: rgba(200,176,138,0.2); border-radius: 4px; overflow: hidden; margin-bottom: 20px; }
+.progress-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold-start), var(--gold-end)); border-radius: 4px; transition: width 0.4s ease; position: relative; }
+.progress-bar-fill::after { content: ''; position: absolute; right: 0; top: -3px; bottom: -3px; width: 24px; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4)); border-radius: 0 4px 4px 0; }
+.progress-meta { display: flex; justify-content: space-between; align-items: flex-end; }
+.progress-pct { font-family: var(--font-serif); font-size: 36px; font-weight: 700; letter-spacing: -1px; color: var(--text-primary); }
 .progress-pct span { font-size: 20px; color: var(--text-tertiary); font-weight: 400; }
-.progress-count {
-  font-size: 14px; color: var(--text-secondary);
-  text-align: right;
-}
+.progress-count { font-size: 14px; color: var(--text-secondary); text-align: right; }
 .progress-count b { color: var(--text-primary); font-weight: 600; }
-
-.status-line {
-  margin-top: 20px; padding-top: 18px;
-  border-top: 1px solid rgba(200,176,138,0.2);
-  display: flex; align-items: center; gap: 10px;
-  font-size: 14px; color: var(--text-secondary);
-}
-.status-dot {
-  width: 8px; height: 8px; border-radius: 50%;
-  background: var(--gold-end);
-  animation: glow 1.5s ease infinite;
-}
-@keyframes glow {
-  0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(184,147,95,0.4); }
-  50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(184,147,95,0); }
-}
+.status-line { margin-top: 20px; padding-top: 18px; border-top: 1px solid rgba(200,176,138,0.2); display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-secondary); }
+.status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold-end); animation: glow 1.5s ease infinite; }
+@keyframes glow { 0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(184,147,95,0.4); } 50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(184,147,95,0); } }
 .status-dot.done { background: #5b9a8b; animation: none; }
 .status-dot.error { background: #c06060; animation: none; }
 
 /* ── Download ── */
-.download-panel {
-  display: none;
-  margin-top: 28px; text-align: center;
-  animation: fadeUp 0.4s ease;
-}
-.download-panel p {
-  color: var(--text-secondary); font-size: 15px;
-  margin-bottom: 24px; line-height: 1.8;
-}
+.download-panel { display: none; margin-top: 28px; text-align: center; animation: fadeUp 0.4s ease; }
+.download-panel p { color: var(--text-secondary); font-size: 15px; margin-bottom: 24px; line-height: 1.8; }
+
+/* ── Log Panel ── */
+.log-panel { margin-top: 20px; border: 1px solid rgba(200,176,138,0.3); border-radius: var(--radius-sm); overflow: hidden; background: rgba(255,255,255,0.4); }
+.log-header { padding: 10px 16px; font-size: 12px; font-weight: 500; color: var(--text-tertiary); letter-spacing: 1px; border-bottom: 1px solid rgba(200,176,138,0.2); background: rgba(255,255,255,0.3); }
+.log-body { max-height: 360px; overflow-y: auto; scroll-behavior: smooth; }
+.log-body::-webkit-scrollbar { width: 4px; }
+.log-body::-webkit-scrollbar-thumb { background: rgba(200,176,138,0.4); border-radius: 2px; }
+.log-entry { padding: 10px 16px; border-bottom: 1px solid rgba(200,176,138,0.1); font-size: 13px; animation: logSlide 0.3s ease; }
+@keyframes logSlide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+.log-entry:last-child { border-bottom: none; }
+.log-seq { display: inline-block; width: 32px; height: 20px; line-height: 20px; text-align: center; font-size: 11px; font-weight: 600; color: #fff; background: var(--gold-end); border-radius: 10px; margin-right: 8px; }
+.log-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 4px; }
+.log-arrow { color: var(--gold-end); font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+.log-text { color: var(--text-secondary); font-size: 12px; line-height: 1.5; word-break: break-all; flex: 1; }
+.log-text-new { color: #5b9a8b; }
+.log-meta { display: flex; gap: 12px; margin-top: 4px; font-size: 11px; color: var(--text-tertiary); }
+.log-tag { display: inline-block; padding: 1px 6px; border-radius: 4px; font-size: 10px; font-weight: 500; }
+.log-tag-formula { background: rgba(91,154,139,0.12); color: #5b9a8b; }
+.log-tag-same { background: rgba(160,128,96,0.12); color: #a08060; }
+.log-tag-changed { background: rgba(184,147,95,0.15); color: var(--gold-end); }
 
 /* ── Error ── */
-.error-panel {
-  display: none;
-  margin-top: 20px;
-  padding: 14px 20px;
-  background: rgba(180,80,80,0.08);
-  border: 1px solid rgba(180,80,80,0.15);
-  border-radius: var(--radius-sm);
-  color: #a05050; font-size: 14px;
-  animation: fadeUp 0.3s ease;
-}
+.error-panel { display: none; margin-top: 20px; padding: 14px 20px; background: rgba(180,80,80,0.08); border: 1px solid rgba(180,80,80,0.15); border-radius: var(--radius-sm); color: #a05050; font-size: 14px; animation: fadeUp 0.3s ease; }
 
-/* ── Dark CTA section ── */
-.cta-section {
-  position: relative; z-index: 10;
-  background: var(--bg-dark);
-  margin-top: 80px;
-  overflow: hidden;
-}
-.cta-section .bg-glow {
-  position: absolute; inset: 0;
-  background: radial-gradient(circle, rgba(212,184,140,0.15), transparent 60%);
-  pointer-events: none;
-}
-.cta-inner {
-  position: relative; z-index: 1;
-  max-width: 1280px; margin: 0 auto;
-  padding: 80px 40px;
-  display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center;
-}
-.cta-quote {
-  font-family: var(--font-serif);
-  font-size: 22px; color: var(--gold-start);
-  line-height: 2.2; margin-bottom: 32px;
-}
-.cta-stats {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px;
-  text-align: center;
-}
-.cta-num {
-  font-family: var(--font-serif);
-  font-size: 42px; font-weight: 700;
-  color: #fff; margin-bottom: 8px;
-}
+/* ── Dark CTA ── */
+.cta-section { position: relative; z-index: 10; background: var(--bg-dark); margin-top: 80px; overflow: hidden; }
+.cta-section .bg-glow { position: absolute; inset: 0; background: radial-gradient(circle, rgba(212,184,140,0.15), transparent 60%); pointer-events: none; }
+.cta-inner { position: relative; z-index: 1; max-width: 1280px; margin: 0 auto; padding: 80px 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+.cta-quote { font-family: var(--font-serif); font-size: 22px; color: var(--gold-start); line-height: 2.2; margin-bottom: 32px; }
+.cta-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; text-align: center; }
+.cta-num { font-family: var(--font-serif); font-size: 42px; font-weight: 700; color: #fff; margin-bottom: 8px; }
 .cta-label { color: var(--text-light); font-size: 14px; }
 
-/* ── Footer ── */
-.footer {
-  background: var(--bg-dark);
-  border-top: 1px solid rgba(255,255,255,0.08);
-  padding: 24px 40px;
-  font-size: 13px; color: var(--text-dark-secondary);
-}
-.footer-inner {
-  max-width: 1280px; margin: 0 auto;
-  display: flex; justify-content: space-between; align-items: center;
-}
+.footer { background: var(--bg-dark); border-top: 1px solid rgba(255,255,255,0.08); padding: 24px 40px; font-size: 13px; color: var(--text-dark-secondary); }
+.footer-inner { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
 .footer-links { display: flex; gap: 32px; }
 .footer-links a { cursor: pointer; transition: color 0.3s; }
 .footer-links a:hover { color: var(--gold-start); }
 
-/* ── Responsive ── */
 @media (max-width: 900px) {
   .hero { grid-template-columns: 1fr; padding: 40px 24px 60px; }
   .hero-title { font-size: 40px; }
   .navbar { padding: 20px 24px; }
   .nav-links { display: none; }
-  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .stat-row { grid-template-columns: repeat(3, 1fr); }
   .cta-inner { grid-template-columns: 1fr; }
-  .cta-stats { grid-template-columns: repeat(3, 1fr); }
 }
 </style>
 </head>
 <body>
 
-<!-- Background -->
-<div class="bg-decor">
-  <div class="blob1"></div>
-  <div class="blob2"></div>
-</div>
+<div class="bg-decor"><div class="blob1"></div><div class="blob2"></div></div>
 
-<!-- Navbar -->
 <header class="navbar">
   <div class="brand">
     <div class="brand-icon">✦</div>
@@ -519,33 +197,28 @@ input[type="file"] { display: none; }
     </div>
   </div>
   <nav class="nav-links">
-    <a>首页</a>
+    <a href="/">首页</a>
     <a style="color:var(--gold-end)">Word降AI率</a>
-    <a>使用指南</a>
-    <a>关于我们</a>
+    <a href="/guide.html">使用指南</a>
+    <a href="/about.html">关于我们</a>
   </nav>
-  <button class="nav-btn">登录 / 注册</button>
+  <button class="nav-btn" style="display:none;">登录 / 注册</button>
 </header>
 
-<!-- Hero -->
 <section class="hero">
-  <!-- Left -->
   <div>
     <p class="hero-label">Let Academic Thinking Return</p>
-    <h2 class="hero-title">
-      上传 Word<br>智能降低 AI 率
-    </h2>
+    <h2 class="hero-title">上传 Word<br>智能降低 AI 率</h2>
     <p class="hero-desc">
-      自动识别正文范围，跳过封面、摘要、目录与参考文献。智能改写正文段落，公式与图片原样保留，格式完全不变。
+      上传文档后，系统自动检测致谢页位置。<br>
+      你只需输入正文起始页码，即可精准处理正文部分。<br>
+      封面、摘要、目录、参考文献、致谢等原封不动。
     </p>
     <div class="hero-actions">
-      <label class="btn-gold" for="fileInput" style="cursor:pointer;">
-        开始降低AI率 →
-      </label>
+      <label class="btn-gold" for="fileInput" style="cursor:pointer;">上传文档开始</label>
     </div>
   </div>
 
-  <!-- Right - Upload Card -->
   <div class="hero-card">
     <div class="upload-zone" id="uploadZone">
       <div class="upload-icon">
@@ -565,27 +238,46 @@ input[type="file"] { display: none; }
       <div class="section-heading">文档结构分析</div>
       <div class="stat-row">
         <div class="stat-box">
-          <div class="stat-num brown" id="statTotal">—</div>
+          <div class="stat-num brown" id="statPages">—</div>
+          <div class="stat-label">总页数</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num teal" id="statEndPage">—</div>
+          <div class="stat-label">致谢/参考文献页</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num gold" id="statParas">—</div>
           <div class="stat-label">总段落数</div>
         </div>
-        <div class="stat-box">
-          <div class="stat-num gold" id="statBody">—</div>
-          <div class="stat-label">需处理正文</div>
+      </div>
+
+      <!-- Page Previews -->
+      <div id="pagePreviewWrap" style="display:none; margin-top: 16px;">
+        <div style="font-size:13px; font-weight:500; color:var(--text-tertiary); margin-bottom:8px;">各页预览（前5字）</div>
+        <div id="pagePreviewList" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
+      </div>
+
+      <!-- Start Form -->
+      <div class="start-form" id="startForm">
+        <div class="form-row">
+          <span class="form-label">正文起始页码：</span>
+          <input type="number" class="form-input" id="startPageInput" min="1" value="1" placeholder="页码">
+          <span class="form-label">页</span>
+          <div id="endPageTag" class="end-page-info" style="display:none;">
+            <span class="dot"></span>
+            <span id="endPageText"></span>
+          </div>
         </div>
-        <div class="stat-box">
-          <div class="stat-num warm" id="statFront">—</div>
-          <div class="stat-label">跳过（前置）</div>
+        <div class="form-hint">
+          输入正文开始的<b>绝对页码</b>（从该页起开始处理）。<br>
+          <span id="endPageHint"></span>
         </div>
-        <div class="stat-box">
-          <div class="stat-num warm" id="statEnd">—</div>
-          <div class="stat-label">跳过（后置）</div>
+        <div class="form-btn">
+          <button class="btn-gold" id="startBtn" onclick="startProcessing()">
+            开始处理
+          </button>
         </div>
       </div>
-      <div class="tag-row" id="tagRow"></div>
-      <table class="detail-table">
-        <thead><tr><th>页码</th><th>类型</th><th>内容预览</th><th>操作</th></tr></thead>
-        <tbody id="detailBody"></tbody>
-      </table>
     </div>
 
     <!-- Progress -->
@@ -602,9 +294,13 @@ input[type="file"] { display: none; }
         <div class="status-dot" id="statusDot"></div>
         <span id="statusText">准备中...</span>
       </div>
+      <!-- Real-time processing log -->
+      <div class="log-panel" id="logPanel">
+        <div class="log-header">处理详情</div>
+        <div class="log-body" id="logBody"></div>
+      </div>
     </div>
 
-    <!-- Error -->
     <div class="error-panel" id="errorPanel"></div>
 
     <!-- Download -->
@@ -619,62 +315,35 @@ input[type="file"] { display: none; }
   </div>
 </section>
 
-<!-- CTA -->
-<section class="cta-section">
-  <div class="bg-glow"></div>
-  <div class="cta-inner">
-    <div>
-      <p class="cta-quote">
-        " 真正的学术，源于思考与表达，<br>而非算法与模仿 "
-      </p>
-      <label class="btn-gold" for="fileInput" style="cursor:pointer;">
-        开启降低AI率之旅 →
-      </label>
+<footer class="footer" style="text-align:center;">
+  <div class="footer-inner" style="flex-direction:column;gap:40px;">
+    <p class="cta-quote" style="font-size:22px;margin:0;line-height:1.8;">" 用魔法打败魔法 "</p>
+    <div style="display:flex;justify-content:center;gap:56px;flex-wrap:wrap;">
+      <div><div style="font-family:var(--font-serif);font-size:38px;font-weight:700;color:#fff;">3+</div><div style="color:var(--text-light);font-size:13px;margin-top:6px;">用户信赖之选</div></div>
+      <div style="width:1px;background:rgba(255,255,255,0.1);align-self:stretch;"></div>
+      <div><div style="font-family:var(--font-serif);font-size:38px;font-weight:700;color:#fff;">98%</div><div style="color:var(--text-light);font-size:13px;margin-top:6px;">有效降低AI率</div></div>
+      <div style="width:1px;background:rgba(255,255,255,0.1);align-self:stretch;"></div>
+      <div><div style="font-family:var(--font-serif);font-size:38px;font-weight:700;color:#fff;">6+</div><div style="color:var(--text-light);font-size:13px;margin-top:6px;">每日优化论文</div></div>
     </div>
-    <div class="cta-stats">
-      <div>
-        <div class="cta-num" id="ctaUsers">100,000+</div>
-        <div class="cta-label">用户信赖之选</div>
-      </div>
-      <div>
-        <div class="cta-num">98%</div>
-        <div class="cta-label">有效降低AI率</div>
-      </div>
-      <div>
-        <div class="cta-num">10,000+</div>
-        <div class="cta-label">每日优化论文</div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Footer -->
-<footer class="footer">
-  <div class="footer-inner">
-    <p>© 2026 降低AI率 · 高端 AI 学术平台</p>
-    <div class="footer-links">
-      <a>隐私政策</a>
-      <a>使用条款</a>
-      <a>联系我们</a>
-      <a>帮助中心</a>
+    <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:24px;width:100%;">
+      <p style="margin-bottom:14px;font-size:13px;">© 2026 降低AI率</p>
+      <div class="footer-links" style="justify-content:center;"><a>隐私政策</a><a>使用条款</a><a>联系我们</a><a>帮助中心</a></div>
     </div>
   </div>
 </footer>
 
 <script>
 const $ = id => document.getElementById(id);
+const esc = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
 const uploadZone = $('uploadZone');
 const fileInput = $('fileInput');
 
-let pollTimer = null, lastAnalysis = null;
+let pollTimer = null, currentJobId = null, lastLogCount = 0;
 
 uploadZone.addEventListener('click', () => fileInput.click());
 uploadZone.addEventListener('dragover', e => { e.preventDefault(); uploadZone.classList.add('dragover'); });
 uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragover'));
-uploadZone.addEventListener('drop', e => {
-  e.preventDefault(); uploadZone.classList.remove('dragover');
-  if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-});
+uploadZone.addEventListener('drop', e => { e.preventDefault(); uploadZone.classList.remove('dragover'); if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]); });
 fileInput.addEventListener('change', () => { if (fileInput.files.length) handleFile(fileInput.files[0]); });
 
 async function handleFile(file) {
@@ -682,7 +351,10 @@ async function handleFile(file) {
   resetUI();
   $('fileInfo').style.display = 'flex';
   $('fileNameText').textContent = file.name;
+
+  // 立即显示加载状态
   $('progressPanel').style.display = 'block';
+  $('statusDot').className = 'status-dot';
   $('statusText').textContent = '正在上传...';
 
   const fd = new FormData(); fd.append('file', file);
@@ -690,8 +362,9 @@ async function handleFile(file) {
     const res = await fetch('/api/upload', { method: 'POST', body: fd });
     if (!res.ok) { const d = await res.json(); throw new Error(d.detail || '上传失败'); }
     const { job_id } = await res.json();
+    currentJobId = job_id;
     $('statusText').textContent = '上传成功，正在分析文档结构...';
-    startPolling(job_id);
+    startPolling(job_id, 'analyzing');
   } catch (e) {
     showError(e.message);
     $('progressPanel').style.display = 'none';
@@ -699,113 +372,183 @@ async function handleFile(file) {
 }
 
 function resetUI() {
+  if (pollTimer) clearInterval(pollTimer);
   $('analysisPanel').style.display = 'none';
+  $('startForm').style.display = 'none';
   $('progressPanel').style.display = 'none';
   $('downloadPanel').style.display = 'none';
   $('errorPanel').style.display = 'none';
   $('progressFill').style.width = '0%';
   $('pctNum').textContent = '0';
   $('statusDot').className = 'status-dot';
-  lastAnalysis = null;
+  $('startBtn').disabled = false;
+  $('logBody').innerHTML = '';
+  currentJobId = null;
+  lastLogCount = 0;
 }
 
-function startPolling(jobId) {
+function startPolling(jobId, phase) {
   if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(() => poll(jobId), 1500);
-  poll(jobId);
+  pollTimer = setInterval(() => poll(jobId, phase), 1200);
+  poll(jobId, phase);
 }
 
-async function poll(jobId) {
+async function poll(jobId, phase) {
   try {
     const res = await fetch(`/api/progress/${jobId}`);
     const d = await res.json();
-    if (d.analysis && !lastAnalysis) { lastAnalysis = d.analysis; renderAnalysis(d.analysis); }
-    const pct = Math.round(d.progress);
-    $('progressFill').style.width = pct + '%';
-    $('pctNum').textContent = pct;
-    $('doneCount').textContent = d.done;
-    $('totalCount').textContent = d.total;
-    $('statusText').textContent = d.message || '处理中...';
-    if (d.status === 'completed') {
-      clearInterval(pollTimer);
-      $('statusDot').className = 'status-dot done';
-      $('downloadBtn').href = `/api/download/${jobId}`;
-      $('downloadPanel').style.display = 'block';
-      $('statusText').textContent = '全部段落处理完成。';
-    } else if (d.status === 'failed') {
-      clearInterval(pollTimer);
-      $('statusDot').className = 'status-dot error';
-      showError(d.message || '处理失败');
+
+    if (phase === 'analyzing') {
+      // 显示分析状态
+      $('statusText').textContent = d.message || '正在分析文档结构...';
+      if (d.status === 'analyzed' && d.analysis) {
+        clearInterval(pollTimer);
+        $('progressPanel').style.display = 'none';
+        renderAnalysis(d.analysis);
+      } else if (d.status === 'failed') {
+        clearInterval(pollTimer);
+        showError(d.message || '分析失败');
+      }
+    } else if (phase === 'processing') {
+      const pct = Math.round(d.progress);
+      $('progressFill').style.width = pct + '%';
+      $('pctNum').textContent = pct;
+      $('doneCount').textContent = d.done;
+      $('totalCount').textContent = d.total;
+      $('statusText').textContent = d.message || '处理中...';
+      // 渲染实时日志
+      if (d.process_log && d.process_log.length > lastLogCount) {
+        const logBody = $('logBody');
+        const newEntries = d.process_log.slice(lastLogCount);
+        for (const entry of newEntries) {
+          const el = document.createElement('div');
+          el.className = 'log-entry';
+          const changed = entry.original_preview !== entry.rewritten_preview;
+          const changeTag = changed
+            ? '<span class="log-tag log-tag-changed">已改写</span>'
+            : '<span class="log-tag log-tag-same">未变化</span>';
+          const formulaTag = entry.has_formula
+            ? ' <span class="log-tag log-tag-formula">含公式</span>'
+            : '';
+          el.innerHTML =
+            '<span class="log-seq">' + entry.seq + '</span>' +
+            changeTag + formulaTag +
+            '<div class="log-row">' +
+              '<span class="log-arrow">原文</span>' +
+              '<span class="log-text">' + esc(entry.original_preview) + '</span>' +
+            '</div>' +
+            '<div class="log-row">' +
+              '<span class="log-arrow">→</span>' +
+              '<span class="log-text log-text-new">' + esc(entry.rewritten_preview) + '</span>' +
+            '</div>' +
+            '<div class="log-meta">' +
+              '<span>' + entry.original_len + ' 字 → ' + entry.rewritten_len + ' 字</span>' +
+            '</div>';
+          logBody.appendChild(el);
+        }
+        lastLogCount = d.process_log.length;
+        logBody.scrollTop = logBody.scrollHeight;
+      }
+      if (d.status === 'completed') {
+        clearInterval(pollTimer);
+        $('statusDot').className = 'status-dot done';
+        $('downloadBtn').href = `/api/download/${jobId}`;
+        $('progressPanel').style.display = 'none';
+        $('downloadPanel').style.display = 'block';
+      } else if (d.status === 'failed') {
+        clearInterval(pollTimer);
+        $('statusDot').className = 'status-dot error';
+        showError(d.message || '处理失败');
+      }
     }
   } catch (e) {}
 }
 
 function renderAnalysis(a) {
-  $('statTotal').textContent = a.total_paragraphs;
-  $('statBody').textContent = a.body_count;
-  $('statFront').textContent = a.front_count;
-  $('statEnd').textContent = a.end_count;
+  $('statPages').textContent = a.total_pages || '—';
+  $('statParas').textContent = a.total_paragraphs || '—';
 
-  const tags = $('tagRow'); tags.innerHTML = '';
-  if (a.formula_count > 0)
-    tags.innerHTML += `<div class="tag-item"><span class="tag-dot teal"></span>含公式: ${a.formula_count} 段（切割保留）</div>`;
-  if (a.skipped_reasons) {
-    const m = {style:'标题/样式', short:'过短段落', image:'含图片'};
-    for (const [k,v] of Object.entries(a.skipped_reasons))
-      if (v > 0 && m[k]) tags.innerHTML += `<div class="tag-item"><span class="tag-dot"></span>${m[k]}: ${v}</div>`;
+  const endPage = a.end_page;
+  const endPageText = a.end_page_text || '';
+  if (endPage) {
+    $('statEndPage').textContent = '第 ' + endPage + ' 页';
+    const tag = $('endPageTag');
+    tag.style.display = 'inline-flex';
+    $('endPageText').textContent = '自动检测到: 第 ' + endPage + ' 页起不处理';
+    // 显示匹配到的原文
+    const matchPreview = endPageText.length > 80 ? endPageText.substring(0, 80) + '...' : endPageText;
+    $('endPageHint').innerHTML =
+      '系统检测到 <b>第 ' + endPage + ' 页</b> 为致谢/参考文献页，该页及之后的内容将原封不动。<br>' +
+      '<span style="display:inline-block;margin-top:6px;padding:6px 12px;background:rgba(91,154,139,0.08);border-radius:8px;font-size:12px;color:#5b9a8b;max-width:100%;word-break:break-all;">' +
+      '匹配原文: ' + esc(matchPreview) + '</span>';
+    $('startPageInput').value = 1;
+    $('startPageInput').max = endPage - 1;
+  } else {
+    $('statEndPage').textContent = '未检测到';
+    const tag = $('endPageTag');
+    tag.className = 'end-page-info end-page-none';
+    tag.style.display = 'inline-flex';
+    $('endPageText').textContent = '未检测到致谢页，将处理到文末';
+    $('endPageHint').textContent = '未检测到致谢/参考文献页，系统将处理到文档末尾。';
   }
 
-  const tbody = $('detailBody'); tbody.innerHTML = '';
-  if (a.details && a.details.length > 0) {
-    // Add front section divider
-    tbody.innerHTML += `<tr class="detail-divider"><td colspan="4">前部页面分析</td></tr>`;
-
-    let hasMiddle = false;
-    a.details.forEach((d, idx) => {
-      // Detect transition from front to back pages (page numbers reset or jump)
-      const pageNum = d.section ? parseInt(d.section.replace(/[^0-9]/g, '')) : 0;
-
-      // If this is a back page after front pages, add divider
-      if (idx > 0 && !hasMiddle && d.action === '正文尾部') {
-        hasMiddle = true;
-        tbody.innerHTML += `<tr class="detail-divider"><td colspan="4">后部页面分析</td></tr>`;
-      }
-      if (idx > 0 && !hasMiddle && d.action === '停止处理') {
-        hasMiddle = true;
-        tbody.innerHTML += `<tr class="detail-divider"><td colspan="4">后部页面分析</td></tr>`;
-      }
-
-      let bc = 'badge-skip', bl = '跳过';
-      if (d.action.includes('开始')) { bc = 'badge-start'; bl = '开始处理'; }
-      else if (d.action.includes('停止')) { bc = 'badge-end'; bl = '停止处理'; }
-      else if (d.action.includes('正文尾部')) { bc = 'badge-body'; bl = '正文（保留）'; }
-      else if (d.action.includes('未找到')) { bc = 'badge-auto'; bl = '自动检测'; }
-
-      const typeKey = (d.type || 'other');
-      const typeLabel = d.label || typeKey;
-      const typeClass = 'type-' + typeKey;
-
-      tbody.innerHTML += `<tr>
-        <td style="color:var(--text-tertiary);font-size:12px;white-space:nowrap;">${esc(d.section || ('¶'+(d.index+1)))}</td>
-        <td><span class="type-chip ${typeClass}"><span class="dot"></span>${esc(typeLabel)}</span></td>
-        <td class="text-cell">${esc(d.text)}</td>
-        <td><span class="badge ${bc}">${bl}</span></td>
-      </tr>`;
-    });
-
-    // Add body range summary
-    if (a.body_start_index !== undefined) {
-      tbody.innerHTML += `<tr class="detail-divider"><td colspan="4">正文范围</td></tr>`;
-      tbody.innerHTML += `<tr>
-        <td colspan="2" style="font-size:12px;color:var(--text-secondary);">段落 #${a.body_start_index + 1} → #${a.body_end_index}</td>
-        <td colspan="2" style="text-align:right;"><span class="badge badge-start">共 ${a.body_count} 段待处理</span></td>
-      </tr>`;
+  // 渲染各页预览
+  const previews = a.page_previews || [];
+  if (previews.length) {
+    const list = $('pagePreviewList');
+    list.innerHTML = '';
+    for (const p of previews) {
+      const isEnd = endPage && p.page >= endPage;
+      const chip = document.createElement('span');
+      chip.style.cssText = 'display:inline-flex;align-items:center;gap:4px;padding:4px 10px;border-radius:8px;font-size:12px;min-width:90px;background:' +
+        (isEnd ? 'rgba(160,128,96,0.12)' : 'rgba(255,255,255,0.6)') +
+        ';border:1px solid ' + (isEnd ? 'rgba(160,128,96,0.3)' : 'rgba(200,176,138,0.3)') +
+        ';color:' + (isEnd ? '#a08060' : 'var(--text-secondary)') + ';word-break:break-all;';
+      chip.textContent = p.page + ': ' + (p.preview || '');
+      if (isEnd) chip.style.textDecoration = 'line-through';
+      list.appendChild(chip);
     }
+    $('pagePreviewWrap').style.display = 'block';
+  } else {
+    $('pagePreviewWrap').style.display = 'none';
   }
+
   $('analysisPanel').style.display = 'block';
+  $('startForm').style.display = 'block';
 }
 
-function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+async function startProcessing() {
+  if (!currentJobId) { showError('请先上传文件'); return; }
+
+  const startPage = parseInt($('startPageInput').value);
+  if (!startPage || startPage < 1) { showError('请输入有效的起始页码（>= 1）'); return; }
+
+  $('startBtn').disabled = true;
+  $('errorPanel').style.display = 'none';
+  $('startForm').style.display = 'none';
+  $('progressPanel').style.display = 'block';
+  $('statusDot').className = 'status-dot';
+  $('statusText').textContent = '正在开始处理...';
+
+  try {
+    const res = await fetch(`/api/start/${currentJobId}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ start_page: startPage }),
+    });
+    if (!res.ok) {
+      const d = await res.json();
+      throw new Error(d.detail || '启动处理失败');
+    }
+    startPolling(currentJobId, 'processing');
+  } catch (e) {
+    showError(e.message);
+    $('startBtn').disabled = false;
+    $('startForm').style.display = 'block';
+    $('progressPanel').style.display = 'none';
+  }
+}
+
 function showError(msg) { $('errorPanel').textContent = msg; $('errorPanel').style.display = 'block'; }
 </script>
 </body>

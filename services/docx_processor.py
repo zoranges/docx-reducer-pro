@@ -8,42 +8,28 @@ from docx.oxml.ns import qn
 
 import config
 from services.ai_service import AIService
+from services.job_manager import job_manager
 
 
 EXCLUDE_STYLE_KEYWORDS = ["heading", "title", "toc", "caption", "header", "footer", "list"]
 
-FORMULA_MARKER = "※F{}※"  # 公式占位符，避免和正文冲突
+FORMULA_MARKER = "※F{}※"
+
+# 致谢/参考文献等正文结束关键字
+END_KEYWORDS = ["致谢", "参 考 文 献", "参考文献", "附录", "后记"]
+END_KEYWORDS_EN = ["acknowledgment", "acknowledgement", "references", "appendix"]
+
+# 按 ~500 中文字符估算一页
+_CHARS_PER_PAGE = 500
 
 
 def _count_chinese(text: str) -> int:
     return sum(1 for c in text if '一' <= c <= '鿿')
 
 
-# 类型标签的中文映射
-SECTION_LABELS = {
-    "cover": "封面", "abstract": "摘要", "keywords": "关键词",
-    "toc": "目录", "body": "正文", "references": "参考文献",
-    "acknowledgments": "致谢", "appendix": "附录", "other": "其他",
-}
-
-# 分析前后各取多少页
-SEMANTIC_FRONT_PAGES = 5
-SEMANTIC_BACK_PAGES = 5
-PAGE_PREVIEW_CHARS = 100  # 每页取前多少字
-
-# 按 ~500 中文字符估算一页
-_CHARS_PER_PAGE = 500
-
-
 def _split_into_pages(paragraphs: list) -> list[list]:
     """
     将段落列表按分页符切分为页。
-    检测优先级：
-      1. <w:br type="page">（显式分页符）
-      2. <w:sectPr>（分节符）
-      3. <w:lastRenderedPageBreak/>（Word 渲染时记录的软分页位置）
-      4. <w:pageBreakBefore/>（段落属性：段前分页）
-    若以上均未检测到（说明文档无显式分页标记），按字符数估算分页。
     """
     pages = []
     current_page = []
@@ -51,16 +37,12 @@ def _split_into_pages(paragraphs: list) -> list[list]:
 
     for i, para in enumerate(paragraphs):
         p_elem = para._p
-
-        # ── 判断当前段落是否应开始新页 ──
         should_new_page = False
 
-        # (4) 段前分页 <w:pageBreakBefore>
         pPr = p_elem.find(qn("w:pPr"))
         if pPr is not None and pPr.find(qn("w:pageBreakBefore")) is not None:
             should_new_page = True
 
-        # (3) 上一个段落含 <w:lastRenderedPageBreak>
         if not should_new_page and i > 0:
             prev_p = paragraphs[i - 1]._p
             if prev_p.findall(f'.//{qn("w:lastRenderedPageBreak")}'):
@@ -73,7 +55,6 @@ def _split_into_pages(paragraphs: list) -> list[list]:
 
         current_page.append(para)
 
-        # (1) 显式分页符 <w:br type="page">
         for br in p_elem.findall(f'.//{qn("w:br")}'):
             if br.get(qn("w:type")) == "page":
                 pages.append(current_page)
@@ -81,12 +62,9 @@ def _split_into_pages(paragraphs: list) -> list[list]:
                 has_explicit_break = True
                 break
 
-        # (3) 本段落含 <w:lastRenderedPageBreak>（段内分页，下一段起新页）
         if p_elem.findall(f'.//{qn("w:lastRenderedPageBreak")}'):
-            # 只标记，在下一次循环开头处理
             pass
 
-        # (2) 分节符 <w:sectPr>
         next_elem = p_elem.getnext()
         if next_elem is not None and next_elem.tag == qn("w:sectPr"):
             pages.append(current_page)
@@ -96,7 +74,6 @@ def _split_into_pages(paragraphs: list) -> list[list]:
     if current_page:
         pages.append(current_page)
 
-    # ── 如果没有检测到任何显式分页标记，按字符数估算分页 ──
     if not has_explicit_break and len(pages) == 1 and len(paragraphs) > 5:
         pages = []
         current_chars = 0
@@ -115,108 +92,189 @@ def _split_into_pages(paragraphs: list) -> list[list]:
     return pages
 
 
-def _page_preview(page_paragraphs: list) -> str:
-    """取一页中第一个非空段落的前100字"""
-    for para in page_paragraphs:
-        text = para.text.strip()
-        if text:
-            return text[:PAGE_PREVIEW_CHARS]
-    return ""
+def _is_section_heading(text: str, keywords: list[str]) -> str | None:
+    """
+    判断文本是否是一个章节标题（如"致谢"、"参考文献"等）。
+    要求：文本较短（<=30字）且去除空格后以关键词开头。
+    """
+    stripped = text.strip()
+    if not stripped or len(stripped) > 30:
+        return None
+    # 去除空格后比较，兼容 "参 考 文 献" 等加空格的排版
+    collapsed = stripped.replace(" ", "").replace("　", "")
+    for kw in keywords:
+        if collapsed.startswith(kw):
+            return kw
+    return None
 
 
-async def find_body_range(paragraphs: list, ai: AIService) -> tuple[int, int, list]:
+def _find_end_page(paragraphs: list) -> dict | None:
     """
-    按页切分，每页取前100字并行发给 LLM 做语义分析。
-    返回 (start_paragraph_index, end_paragraph_index, details)。
+    从段落列表中查找致谢/参考文献等章节标题首次出现的位置。
+    仅匹配短文本（<=30字）且以关键词开头的段落，避免误判正文中的普通提及。
+    返回 {"page": 页码(1-based), "text": 匹配到的原文}，未找到返回 None。
     """
+    pages = _split_into_pages(paragraphs)
+    for pi, page in enumerate(pages):
+        for para in page:
+            text = para.text.strip()
+            if not text:
+                continue
+            if _is_section_heading(text, END_KEYWORDS):
+                return {"page": pi + 1, "text": text}
+            if _is_section_heading(text.lower(), END_KEYWORDS_EN):
+                return {"page": pi + 1, "text": text}
+    return None
+
+
+def _page_to_para_index(paragraphs: list, page_num: int) -> int:
+    """将页码（1-based）转换为段落索引"""
+    pages = _split_into_pages(paragraphs)
+    idx = 0
+    for pi, page in enumerate(pages):
+        if pi + 1 == page_num:
+            return idx
+        idx += len(page)
+    return idx
+
+
+def _end_page_to_para_index(paragraphs: list, end_page: int) -> int:
+    """将结束页码（1-based）转换为段落索引（该页第一个段落的索引）"""
+    pages = _split_into_pages(paragraphs)
+    idx = 0
+    for pi, page in enumerate(pages):
+        if pi + 1 == end_page:
+            return idx
+        idx += len(page)
+    return len(paragraphs)
+
+
+# ── 第一阶段：分析 ──────────────────────────────────────────
+
+async def analyze_docx(input_bytes: bytes, job_id: str, progress_callback, analysis_callback) -> dict:
+    """
+    分析文档结构：分页、查找致谢页。
+    不调用 LLM，纯本地分析。
+    返回分析结果 dict。
+    """
+    doc = Document(io.BytesIO(input_bytes))
+    paragraphs = doc.paragraphs
     total = len(paragraphs)
-    if total == 0:
-        return 0, 0, []
 
-    # ── 按页切分 ──
+    progress_callback(job_id, 0, 0, 0, "正在分析文档结构...")
+
     pages = _split_into_pages(paragraphs)
     total_pages = len(pages)
-    details = []
-    start_para = 0
-    end_para = total
 
-    # ── 收集前部页面信息 ──
-    front_page_count = min(SEMANTIC_FRONT_PAGES, total_pages)
-    front_tasks = []  # (page_index, preview, para_offset)
-    para_cursor = 0
-    for pi in range(total_pages):
-        if pi < front_page_count:
-            front_tasks.append((pi, _page_preview(pages[pi]), para_cursor))
-        para_cursor += len(pages[pi])
+    end_page_info = _find_end_page(paragraphs)
+    end_page = end_page_info["page"] if end_page_info else None
+    end_page_text = end_page_info["text"] if end_page_info else None
 
-    # ── 收集后部页面信息（避免与前部重叠）──
-    back_page_count = min(SEMANTIC_BACK_PAGES, total_pages)
-    back_start_page = total_pages - back_page_count
-    if back_start_page < front_page_count:
-        back_page_count = 0
-        back_start_page = total_pages
-    back_tasks = []
-    para_cursor = 0
-    for pi in range(total_pages):
-        if back_start_page <= pi:
-            back_tasks.append((pi, _page_preview(pages[pi]), para_cursor))
-        para_cursor += len(pages[pi])
+    # 统计每页的前几个字作为预览
+    page_previews = []
+    for pi, page in enumerate(pages):
+        for para in page:
+            text = para.text.strip()
+            if text:
+                page_previews.append({"page": pi + 1, "preview": text[:30] if len(text) <= 30 else text[:30] + "..."})
+                break
 
-    # ── 构建所有并行分类任务 ──
-    all_coros = []
-    task_meta = []  # 与 all_coros 一一对应，记录 page_index / para_offset / position
-    for pi, preview, offset in front_tasks:
-        all_coros.append(ai.classify_single_page(pi + 1, preview, "front"))
-        task_meta.append({"pi": pi, "offset": offset, "position": "front", "preview": preview})
-    for pi, preview, offset in back_tasks:
-        all_coros.append(ai.classify_single_page(pi + 1, preview, "back"))
-        task_meta.append({"pi": pi, "offset": offset, "position": "back", "preview": preview})
+    analysis = {
+        "total_paragraphs": total,
+        "total_pages": total_pages,
+        "end_page": end_page,
+        "end_page_text": end_page_text,
+        "end_page_label": f"第 {end_page} 页" if end_page else "未检测到",
+        "page_previews": page_previews,
+    }
 
-    # ── 并行调用（最多10个同时执行）──
-    results = await asyncio.gather(*all_coros)
+    analysis_callback(job_id, analysis)
+    progress_callback(job_id, 100, 0, 0, "文档分析完成")
+    return analysis
 
-    # ── 汇总结果 ──
-    for cls, meta in zip(results, task_meta):
-        stype = cls.get("type", "other")
-        preview = cls.get("preview", meta["preview"][:20])
-        label = SECTION_LABELS.get(stype, stype)
-        para_idx = meta["offset"]
-        page_num = meta["pi"] + 1
 
-        if meta["position"] == "front":
-            if stype == "body":
-                details.append({"index": para_idx, "text": meta["preview"], "section": f"第{page_num}页", "type": stype, "label": label, "action": "开始处理"})
-            else:
-                details.append({"index": para_idx, "text": meta["preview"], "section": f"第{page_num}页", "type": stype, "label": label, "action": "跳过"})
+# ── 第二阶段：处理 ──────────────────────────────────────────
+
+async def process_docx(
+    input_bytes: bytes,
+    job_id: str,
+    start_page: int,
+    end_page: int | None,
+    progress_callback,
+) -> bytes:
+    """
+    处理文档：从 start_page 开始，到 end_page 之前结束。
+    start_page: 用户输入的起始页码（1-based，该页开始处理）。
+    end_page: 自动检测到的致谢页码（1-based，该页及之后不处理）。None 则处理到文末。
+    """
+    doc = Document(io.BytesIO(input_bytes))
+    ai = AIService()
+    paragraphs = doc.paragraphs
+    total_paras = len(paragraphs)
+
+    # 将页码转换为段落索引
+    start_para = _page_to_para_index(paragraphs, start_page)
+    if end_page:
+        end_para = _end_page_to_para_index(paragraphs, end_page)
+    else:
+        end_para = total_paras
+
+    print(f"[INFO] 处理范围: 第{start_page}页(段落#{start_para}) → 第{end_page or '末尾'}页(段落#{end_para})")
+
+    # 筛选需要处理的正文段落
+    body_paragraphs = []
+    skipped_reasons = {"heading": 0, "short": 0, "image": 0, "style": 0}
+    formula_count = 0
+    for i in range(start_para, end_para):
+        para = paragraphs[i]
+        text = para.text.strip()
+        style_name = (para.style.name or "").lower() if para.style else ""
+        if any(kw in style_name for kw in EXCLUDE_STYLE_KEYWORDS):
+            skipped_reasons["style"] += 1
+            continue
+        cn = _count_chinese(text)
+        if cn < config.MIN_PARAGRAPH_LENGTH and len(text) < config.MIN_PARAGRAPH_LENGTH + 10:
+            skipped_reasons["short"] += 1
+            continue
+        has_img = any(r._element.findall(qn('w:drawing')) or r._element.findall(qn('w:pict')) for r in para.runs)
+        if has_img:
+            skipped_reasons["image"] += 1
+            continue
+        if _has_math(para):
+            formula_count += 1
+        body_paragraphs.append(para)
+
+    total = len(body_paragraphs)
+    print(f"[INFO] 需处理正文段落: {total}, 公式段落: {formula_count}, 跳过: {skipped_reasons}")
+
+    progress_callback(job_id, 0, 0, total, f"找到 {total} 段正文，开始处理...")
+
+    if total == 0:
+        progress_callback(job_id, 100, 0, 0, "指定范围内未找到需要处理的正文段落")
+        output = io.BytesIO()
+        doc.save(output)
+        return output.getvalue()
+
+    semaphore = asyncio.Semaphore(config.MAX_CONCURRENCY)
+    done_counter = {"count": 0}
+
+    tasks = [
+        _process_single(i, para, ai, semaphore, done_counter, total, job_id, progress_callback)
+        for i, para in enumerate(body_paragraphs)
+    ]
+    results = await asyncio.gather(*tasks)
+
+    for index, new_text, fmt, has_formula in results:
+        if has_formula:
+            replace_paragraph_with_formulas(body_paragraphs[index], new_text, fmt)
         else:
-            if stype in ("references", "acknowledgments", "appendix", "other"):
-                details.append({"index": para_idx, "text": meta["preview"], "section": f"第{page_num}页", "type": stype, "label": label, "action": "停止处理"})
-            else:
-                details.append({"index": para_idx, "text": meta["preview"], "section": f"第{page_num}页", "type": stype, "label": label, "action": "正文尾部"})
+            replace_paragraph_text(body_paragraphs[index], new_text, fmt)
 
-    # ── 根据 front 分类确定正文起始 ──
-    for d in details:
-        if d["action"] == "开始处理":
-            start_para = d["index"]
-            break
+    progress_callback(job_id, 100, total, total, "处理完成")
 
-    # ── 根据 back 分类确定正文结束 ──
-    for d in reversed(details):
-        if d["action"] == "停止处理":
-            end_page_pi = int(d["section"].replace("第", "").replace("页", "")) - 1
-            para_cursor = 0
-            for pi in range(total_pages):
-                para_cursor += len(pages[pi])
-                if pi == end_page_pi:
-                    end_para = para_cursor
-                    break
-            break
-
-    if start_para >= end_para:
-        start_para = 0
-        end_para = total
-
-    return start_para, end_para, details
+    output = io.BytesIO()
+    doc.save(output)
+    return output.getvalue()
 
 
 # ── 公式相关 ──────────────────────────────────────────────
@@ -230,56 +288,38 @@ def _has_drawing(run) -> bool:
 
 
 def _extract_text_with_formula_markers(paragraph) -> tuple[str, list]:
-    """
-    遍历段落 XML 子元素，提取文本并用占位符标记公式位置。
-    返回 (带占位符的文本, 公式元素列表)。
-    """
     text_parts = []
     formulas = []
     p_elem = paragraph._p
-
     for child in p_elem:
         tag = child.tag
         if tag == qn("w:r"):
-            # 普通 Run，提取文本
             t_elem = child.find(qn("w:t"))
             if t_elem is not None and t_elem.text:
                 text_parts.append(t_elem.text)
         elif tag in (qn("m:oMath"), qn("m:oMathPara")):
-            # 公式元素，用占位符标记
             idx = len(formulas)
             text_parts.append(FORMULA_MARKER.format(idx))
             formulas.append(child)
-        # 其他元素（如 <w:bookmarkStart>）忽略
-
     return "".join(text_parts), formulas
 
 
 def _parse_formula_segments(text: str, num_formulas: int) -> list[str]:
-    """按公式占位符将文本切分为片段列表"""
     if num_formulas == 0:
         return [text]
-    # 构建匹配所有占位符的正则
     pattern = "|".join(re.escape(FORMULA_MARKER.format(i)) for i in range(num_formulas))
     return re.split(f"({pattern})", text)
 
 
 def replace_paragraph_with_formulas(paragraph, new_text: str, format_snapshot: dict):
-    """
-    替换含公式的段落文本。按占位符切分新文本，逐段回填，
-    在占位符位置插入原始公式 XML 元素。
-    """
     p_elem = paragraph._p
-    # 提取原始公式元素（深拷贝）
     original_formulas = []
     for child in list(p_elem):
         if child.tag in (qn("m:oMath"), qn("m:oMathPara")):
             original_formulas.append(copy.deepcopy(child))
 
-    # 按占位符切分新文本
     segments = _parse_formula_segments(new_text, len(original_formulas))
 
-    # 删除所有旧 Run 和旧公式元素
     to_remove = []
     for child in list(p_elem):
         if child.tag in (qn("w:r"), qn("m:oMath"), qn("m:oMathPara")):
@@ -287,7 +327,6 @@ def replace_paragraph_with_formulas(paragraph, new_text: str, format_snapshot: d
     for elem in to_remove:
         p_elem.remove(elem)
 
-    # 按 <w:pPr> 之后插入新内容
     pPr = p_elem.find(qn("w:pPr"))
     insert_after = pPr if pPr is not None else None
 
@@ -303,7 +342,6 @@ def replace_paragraph_with_formulas(paragraph, new_text: str, format_snapshot: d
     for seg in segments:
         if not seg:
             continue
-        # 检查是否是公式占位符
         is_placeholder = False
         for fi in range(len(original_formulas)):
             if seg == FORMULA_MARKER.format(fi):
@@ -313,10 +351,8 @@ def replace_paragraph_with_formulas(paragraph, new_text: str, format_snapshot: d
                 break
         if is_placeholder:
             continue
-        # 普通文本，创建新 Run
         from docx.oxml import OxmlElement
         new_r = OxmlElement("w:r")
-        # 恢复格式
         if format_snapshot.get("rPr_xml") is not None:
             new_r.insert(0, copy.deepcopy(format_snapshot["rPr_xml"]))
         new_t = OxmlElement("w:t")
@@ -327,23 +363,6 @@ def replace_paragraph_with_formulas(paragraph, new_text: str, format_snapshot: d
 
 
 # ── 通用段落判断 ──────────────────────────────────────────
-
-def is_body_paragraph(paragraph) -> bool:
-    """判断是否为需要处理的正文段落（含公式的也允许处理）"""
-    style_name = (paragraph.style.name or "").lower() if paragraph.style else ""
-    for kw in EXCLUDE_STYLE_KEYWORDS:
-        if kw in style_name:
-            return False
-    text = paragraph.text.strip()
-    cn = _count_chinese(text)
-    if cn < config.MIN_PARAGRAPH_LENGTH and len(text) < config.MIN_PARAGRAPH_LENGTH + 10:
-        return False
-    # 含图片的段落跳过（公式不再跳过，可以切割处理）
-    for run in paragraph.runs:
-        if run._element.findall(qn('w:drawing')) or run._element.findall(qn('w:pict')):
-            return False
-    return True
-
 
 def snapshot_run_format(run) -> dict:
     fmt = {}
@@ -366,7 +385,6 @@ def snapshot_run_format(run) -> dict:
 
 
 def replace_paragraph_text(paragraph, new_text: str, format_snapshot: dict):
-    """替换普通段落文本（无公式）"""
     p_elem = paragraph._p
     runs_to_remove = []
     for child in list(p_elem):
@@ -402,10 +420,6 @@ def replace_paragraph_text(paragraph, new_text: str, format_snapshot: dict):
 # ── AI 调用 ────────────────────────────────────────────────
 
 async def _rewrite_with_formulas(text_with_markers: str, ai: AIService) -> str:
-    """
-    对含公式占位符的文本调用 LLM 改写。
-    提示 LLM 保留占位符不改动。
-    """
     extra = (
         f"\n\n重要提示：文本中的 {FORMULA_MARKER.format('N')} 格式标记代表数学公式，"
         "你必须原样保留这些标记，不能修改、删除或移动它们的位置。只改写标记之间的普通文字。"
@@ -420,13 +434,9 @@ async def _process_single(
     index: int, para, ai: AIService, semaphore: asyncio.Semaphore,
     done_counter: dict, total: int, job_id: str, progress_callback
 ) -> tuple[int, str, dict, bool]:
-    """
-    并行处理单个段落。
-    返回 (index, new_text_or_text_with_markers, format_snapshot, has_formula)
-    """
     has_formula = _has_math(para)
+    original_preview = para.text.strip()[:60]
 
-    # 记录格式快照
     if para.runs:
         first_text_run = None
         for r in para.runs:
@@ -439,7 +449,6 @@ async def _process_single(
 
     async with semaphore:
         if has_formula:
-            # 提取带公式占位符的文本
             text_with_markers, _ = _extract_text_with_formula_markers(para)
             new_text = await _rewrite_with_formulas(text_with_markers, ai)
         else:
@@ -450,94 +459,15 @@ async def _process_single(
     progress = (done / total) * 100
     progress_callback(job_id, progress, done, total, f"正在处理第 {done}/{total} 段...")
 
+    # 写入实时日志
+    job_manager.add_log(job_id, {
+        "seq": done,
+        "index": index,
+        "has_formula": has_formula,
+        "original_preview": original_preview,
+        "rewritten_preview": new_text.strip()[:60],
+        "original_len": len(para.text.strip()),
+        "rewritten_len": len(new_text.strip()),
+    })
+
     return index, new_text, fmt, has_formula
-
-
-# ── 分析报告 ────────────────────────────────────────────────
-
-def _build_analysis(paragraphs, start, end, details, body_count, formula_count) -> dict:
-    total = len(paragraphs)
-    front_count = start
-    end_count = total - end
-    # 按区域归类跳过的内容
-    front_sections = [f"{d.get('section','')}({d['text'][:15]})" for d in details if d["action"] == "跳过"]
-    end_sections = [f"{d.get('section','')}({d['text'][:15]})" for d in details if d["action"] == "停止处理"]
-    return {
-        "total_paragraphs": total,
-        "front_count": front_count,
-        "body_count": body_count,
-        "formula_count": formula_count,
-        "end_count": end_count,
-        "body_start_index": start,
-        "body_end_index": end,
-        "front_sections": front_sections,
-        "end_sections": end_sections,
-        "details": details,
-        "semantic_analysis": True,
-    }
-
-
-# ── 主流程 ──────────────────────────────────────────────────
-
-async def process_docx(input_bytes: bytes, job_id: str, progress_callback, analysis_callback) -> bytes:
-    doc = Document(io.BytesIO(input_bytes))
-    ai = AIService()
-
-    # 语义分析文档结构（2次 LLM 调用：前部 + 后部）
-    progress_callback(job_id, 0, 0, 0, "正在分析文档结构...")
-    start, end, details = await find_body_range(doc.paragraphs, ai)
-
-    body_paragraphs = []
-    skipped_reasons = {"heading": 0, "short": 0, "image": 0, "style": 0}
-    formula_count = 0
-    for i in range(start, end):
-        para = doc.paragraphs[i]
-        text = para.text.strip()
-        style_name = (para.style.name or "").lower() if para.style else ""
-        if any(kw in style_name for kw in EXCLUDE_STYLE_KEYWORDS):
-            skipped_reasons["style"] += 1
-            continue
-        cn = _count_chinese(text)
-        if cn < config.MIN_PARAGRAPH_LENGTH and len(text) < config.MIN_PARAGRAPH_LENGTH + 10:
-            skipped_reasons["short"] += 1
-            continue
-        has_img = any(r._element.findall(qn('w:drawing')) or r._element.findall(qn('w:pict')) for r in para.runs)
-        if has_img:
-            skipped_reasons["image"] += 1
-            continue
-        if _has_math(para):
-            formula_count += 1
-        body_paragraphs.append(para)
-
-    total = len(body_paragraphs)
-
-    analysis = _build_analysis(doc.paragraphs, start, end, details, total, formula_count)
-    analysis["skipped_reasons"] = skipped_reasons
-    analysis_callback(job_id, analysis)
-
-    if total == 0:
-        progress_callback(job_id, 100, 0, 0, "文档中未找到需要处理的正文段落")
-        output = io.BytesIO()
-        doc.save(output)
-        return output.getvalue()
-
-    semaphore = asyncio.Semaphore(config.MAX_CONCURRENCY)
-    done_counter = {"count": 0}
-
-    tasks = [
-        _process_single(i, para, ai, semaphore, done_counter, total, job_id, progress_callback)
-        for i, para in enumerate(body_paragraphs)
-    ]
-    results = await asyncio.gather(*tasks)
-
-    for index, new_text, fmt, has_formula in results:
-        if has_formula:
-            replace_paragraph_with_formulas(body_paragraphs[index], new_text, fmt)
-        else:
-            replace_paragraph_text(body_paragraphs[index], new_text, fmt)
-
-    progress_callback(job_id, 100, total, total, "处理完成")
-
-    output = io.BytesIO()
-    doc.save(output)
-    return output.getvalue()

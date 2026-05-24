@@ -1,6 +1,8 @@
 import re
 import json
 import asyncio
+from dotenv import load_dotenv
+load_dotenv()
 from openai import AsyncOpenAI
 import config
 
