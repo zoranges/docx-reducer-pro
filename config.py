@@ -1,4 +1,4 @@
-API_KEY = "sk-82c0673230544b6695eb7f0700a885b0"
+API_KEY = "your-api-key-here"
 BASE_URL = "https://api.deepseek.com/v1"
 MODEL = "deepseek-v4-pro"
 TEMPERATURE = 0.7
