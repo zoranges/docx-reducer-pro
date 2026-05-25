@@ -2,6 +2,7 @@ import io
 import re
 import copy
 import asyncio
+import time
 
 from docx import Document
 from docx.oxml.ns import qn
@@ -9,6 +10,7 @@ from docx.oxml.ns import qn
 import config
 from services.ai_service import AIService
 from services.job_manager import job_manager
+from services.logger import logger
 
 
 EXCLUDE_STYLE_KEYWORDS = ["heading", "title", "toc", "caption", "header", "footer", "list"]
@@ -190,6 +192,7 @@ async def analyze_docx(input_bytes: bytes, job_id: str, progress_callback, analy
 
     analysis_callback(job_id, analysis)
     progress_callback(job_id, 100, 0, 0, "文档分析完成")
+    logger.debug(f"[{job_id}] 分析结果 | 段落数={total} | 页数={total_pages} | 致谢页={end_page or '未检测到'} | 匹配文本={end_page_text or '无'}")
     return analysis
 
 
@@ -245,7 +248,7 @@ async def process_docx(
         body_paragraphs.append(para)
 
     total = len(body_paragraphs)
-    print(f"[INFO] 需处理正文段落: {total}, 公式段落: {formula_count}, 跳过: {skipped_reasons}")
+    logger.info(f"[{job_id}] 需处理正文段落: {total} | 公式段落: {formula_count} | 跳过原因: {skipped_reasons}")
 
     progress_callback(job_id, 0, 0, total, f"找到 {total} 段正文，开始处理...")
 
@@ -271,6 +274,7 @@ async def process_docx(
             replace_paragraph_text(body_paragraphs[index], new_text, fmt)
 
     progress_callback(job_id, 100, total, total, "处理完成")
+    logger.info(f"[{job_id}] 全部段落改写完成 | 共{total}段")
 
     output = io.BytesIO()
     doc.save(output)

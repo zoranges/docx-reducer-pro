@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="/static/logo.png">
+<title>凌星</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #faf8f4;
+  --gold-start: #d4b886;
+  --gold-end: #b38a4c;
+  --gold-light: #f8f3ea;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Noto Sans SC', -apple-system, sans-serif;
+  background: var(--bg);
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-font-smoothing: antialiased;
+}
+
+.bg-decor { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+.bg-decor .blob1 { position: absolute; top: -15%; left: -10%; width: 60vw; height: 60vw; max-width: 800px; max-height: 800px; background: radial-gradient(ellipse, rgba(200,175,135,0.1), transparent 60%); }
+.bg-decor .blob2 { position: absolute; bottom: -20%; right: -8%; width: 55vw; height: 55vw; max-width: 700px; max-height: 700px; background: radial-gradient(ellipse, rgba(180,160,130,0.06), transparent 60%); }
+
+.main {
+  position: relative;
+  z-index: 10;
+  text-align: center;
+  cursor: pointer;
+  user-select: none;
+}
+
+.logo {
+  width: 80px;
+  height: 80px;
+  margin-top: 36px;
+  object-fit: contain;
+}
+
+.title {
+  font-family: 'Noto Serif SC', 'Georgia', serif;
+  font-size: 72px;
+  font-weight: 600;
+  letter-spacing: 16px;
+  color: #332e28;
+  margin-bottom: 20px;
+}
+
+.subtitle {
+  font-size: 14px;
+  color: #9b9186;
+  letter-spacing: 6px;
+  font-weight: 300;
+}
+
+.line {
+  width: 60px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #d4b886, transparent);
+  margin: 32px auto 0;
+}
+
+@media (max-width: 600px) {
+  .title { font-size: 48px; letter-spacing: 10px; }
+  .logo { width: 64px; height: 64px; margin-bottom: 32px; }
+}
+</style>
+</head>
+<body>
+
+<div class="bg-decor">
+  <div class="blob1"></div>
+  <div class="blob2"></div>
+</div>
+
+<div class="main" onclick="location.href='/app'">
+  <h1 class="title">凌 星</h1>
+  <p class="subtitle">LINGXING</p>
+  <div class="line"></div>
+  <img src="/static/logo.png" alt="logo" class="logo">
+</div>
+
+</body>
+</html>

@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" type="image/png" href="/static/logo.png">
 <title>使用指南 — 降低AI率</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -39,7 +40,7 @@ body {
 
 .navbar { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; padding: 28px 40px; max-width: 1280px; margin: 0 auto; }
 .brand { display: flex; align-items: center; gap: 14px; }
-.brand-icon { width: 42px; height: 42px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-start), var(--gold-end)); display: flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; box-shadow: 0 4px 16px rgba(184,147,95,0.3); }
+.brand-icon { width: 120px; height: 120px; border-radius: 50%; box-shadow: 0 2px 12px rgba(179,138,76,0.25); flex-shrink: 0; }
 .brand h1 { font-family: var(--font-serif); font-size: 24px; letter-spacing: 2px; }
 .brand p { font-size: 13px; color: var(--text-tertiary); margin-top: 2px; }
 .nav-links { display: flex; gap: 36px; font-size: 15px; color: var(--text-secondary); }
@@ -155,7 +156,7 @@ body {
 
 <header class="navbar">
   <div class="brand">
-    <div class="brand-icon">✦</div>
+    <img src="/static/logo.png" alt="logo" class="brand-icon" style="object-fit:cover;">
     <div>
       <h1>降低AI率</h1>
       <p>毕业论文 AI 降重平台</p>
@@ -163,7 +164,7 @@ body {
   </div>
   <nav class="nav-links">
     <a href="/">首页</a>
-    <a>Word降AI率</a>
+    <a href="/app">Word降AI率</a>
     <a href="/guide.html" style="color:var(--gold-end)">使用指南</a>
     <a href="/about.html">关于我们</a>
   </nav>

@@ -7,3 +7,6 @@ dist/
 build/
 .venv/
 venv/
+logs/
+uploads/
+outputs/
